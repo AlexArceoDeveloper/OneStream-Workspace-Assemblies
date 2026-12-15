@@ -4,12 +4,10 @@
 
 Build a test dashboard in `Default / ReportingLab` using [the factory setup](deployment.md). Start with literals. Once the calls resolve, define a monthly parameter named `FlashPeriod` with values `2026M1` through `2026M12`; use the same parameter for header and data.
 
-| Consumer | Call |
-| --- | --- |
-| Page caption | `XFBR(WSMU,FlashTitle,Period=|!FlashPeriod!|)` |
-| Variance grid | `{WSMU}{FlashVariance}{Period=|!FlashPeriod!|}` |
-| Trend chart | `{WSMU}{FlashTrend}{Period=|!FlashPeriod!|}` |
-| Account member filter on a separate, ordinary test Cube View | `XFBR(Workspace.Default.ReportingLab.WSMU,AccountScope,Group=Both)` |
+- Page caption: `XFBR(WSMU,FlashTitle,Period=|!FlashPeriod!|)`
+- Variance grid: `{WSMU}{FlashVariance}{Period=|!FlashPeriod!|}`
+- Trend chart: `{WSMU}{FlashTrend}{Period=|!FlashPeriod!|}`
+- Account member filter on a separate, ordinary test Cube View: `XFBR(Workspace.Default.ReportingLab.WSMU,AccountScope,Group=Both)`
 
 For each grid/chart adapter choose **Method → BusinessRule**, use the matching Method Query above and give the result the same name as the returned table. Bind the grid to `Metric`, `Actual`, `Budget`, `Variance`, `VariancePct`, `Favorable`. Format the ratio as a percentage **once**. Chart `Actual` and `Budget` against `Period` in row order, not alphabetical order. Put `CumulativeVariance` on a separate series or KPI. At March the series has three observations. Its last value is the sum of January–March result variances, not the March variance.
 
