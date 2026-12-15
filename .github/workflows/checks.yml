@@ -1,0 +1,21 @@
+name: Check reporting examples
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  examples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Check calculations and logging
+        run: dotnet run --project tests/core -c Release
+      - name: Exercise local routing with test doubles
+        run: dotnet run --project tests/routing -c Release
+      - name: Render the example report
+        run: dotnet run --project demo -c Release -- 2026M3
