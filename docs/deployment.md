@@ -1,3 +1,7 @@
+[![Alex Arceo · C#, .NET, AI and OneStream](../assets/section-heading.svg)](https://alexarceodeveloper.github.io/portfolio/projects/onestream-workspace-assemblies/)
+
+[Profile](https://github.com/AlexArceoDeveloper)　·　[Portfolio](https://alexarceodeveloper.github.io/portfolio/#projects)　·　[Project 12](https://alexarceodeveloper.github.io/portfolio/projects/onestream-workspace-assemblies/)　·　[README](../README.md)
+
 # Deploy ArceoReporting in OneStream
 
 Use a non-production application. Start with `Default > ReportingLab` for the

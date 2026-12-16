@@ -1,3 +1,7 @@
+[![Alex Arceo · C#, .NET, AI and OneStream](../assets/section-heading.svg)](https://alexarceodeveloper.github.io/portfolio/projects/onestream-workspace-assemblies/)
+
+[Perfil](https://github.com/AlexArceoDeveloper)　·　[Portfolio](https://alexarceodeveloper.github.io/portfolio/?lang=es#projects)　·　[Proyecto 12](https://alexarceodeveloper.github.io/portfolio/projects/onestream-workspace-assemblies/?lang=es)　·　[Documentación](../README.md)
+
 # Informe de gestión con C# y OneStream
 
 [Ver informe de marzo](https://alexarceodeveloper.github.io/portfolio/projects/onestream-workspace-assemblies/flash-2026M3.html) · [Código](../src/ReportingCore.cs) · [Instalación](deployment.md) · [Recetas de integración](recipes.md)

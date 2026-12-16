@@ -1,4 +1,10 @@
+[![Alex Arceo · C#, .NET, AI and OneStream](assets/section-heading.svg)](https://alexarceodeveloper.github.io/portfolio/projects/onestream-workspace-assemblies/)
+
+[Profile](https://github.com/AlexArceoDeveloper)　·　[Portfolio](https://alexarceodeveloper.github.io/portfolio/#projects)　·　[Project 12](https://alexarceodeveloper.github.io/portfolio/projects/onestream-workspace-assemblies/)
+
 # OneStream Workspace Assemblies
+
+[![Q1 2026 · Operating result versus budget · €130,600 actual, €117,000 budget, sample data](assets/financial-preview.svg)](https://alexarceodeveloper.github.io/portfolio/projects/onestream-workspace-assemblies/)
 
 **Monthly and year-to-date operating results, from C# to a dashboard or a dynamic Cube View.**
 

@@ -1,3 +1,7 @@
+[![Alex Arceo · C#, .NET, AI and OneStream](../assets/section-heading.svg)](https://alexarceodeveloper.github.io/portfolio/projects/onestream-workspace-assemblies/)
+
+[Profile](https://github.com/AlexArceoDeveloper)　·　[Portfolio](https://alexarceodeveloper.github.io/portfolio/#projects)　·　[Project 12](https://alexarceodeveloper.github.io/portfolio/projects/onestream-workspace-assemblies/)　·　[README](../README.md)
+
 # Native flash Cube Views
 
 [ReportingViews.cs](../workspace/ReportingViews.cs) builds three account rows at run time on two stored Cube Views. Both use the native OneStream cube, not a dashboard data set. They retain the host's columns, entity, time and other POV selections.

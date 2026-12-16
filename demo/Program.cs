@@ -57,11 +57,23 @@ static string Render(string title, DateTime month, Line[] monthly, Line[] ytd)
           <style>{{Styles()}}</style>
         </head>
         <body>
+          <header class="site-header">
+            <div class="topbar">
+              <a class="brand" href="https://alexarceodeveloper.github.io/portfolio/">
+                <span class="monogram" aria-hidden="true">A<b>#</b></span><span class="brand-name">Alex Arceo</span>
+              </a>
+              <nav aria-label="Main navigation">
+                <a href="https://alexarceodeveloper.github.io/portfolio/">Portfolio</a>
+                <a href="https://alexarceodeveloper.github.io/portfolio/projects/onestream-workspace-assemblies/">OneStream</a>
+                <a href="https://github.com/AlexArceoDeveloper/OneStream-Workspace-Assemblies">Source code</a>
+              </nav>
+            </div>
+          </header>
           <main>
-            <header>
-              <strong><b>A#</b> ArceoReporting</strong>
+            <div class="report-meta">
+              <strong>ArceoReporting</strong>
               <span>Fictional data · EUR</span>
-            </header>
+            </div>
             <div class="toolbar">
               <h1>{{title}}</h1>
               <fieldset>
@@ -144,26 +156,33 @@ static string TableRow(Line row) => $$"""
 
 static string Styles() => """
     :root {
-      --paper:#07172b; --panel:#102742; --lead:#263446; --rule:#3b4e66;
-      --text:#fff; --muted:#c0cddd; --accent:#e4c283; --good:#86dfca; --bad:#ffb1a7;
+      --paper:#081426; --panel:#102441; --lead:#293646; --rule:#3b4e66;
+      --text:#fafcff; --muted:#d3deec; --accent:#e6c382; --good:#8ee4cf; --bad:#ffc0b0;
     }
     * { box-sizing:border-box }
     body {
       margin:0; color:var(--text); background:var(--paper);
-      font:16px/1.5 system-ui,sans-serif; font-variant-numeric:tabular-nums;
+      font:16px/1.5 "Segoe UI Variable","Segoe UI",system-ui,sans-serif; font-variant-numeric:tabular-nums;
     }
-    main { width:min(1100px,92%); margin:0 auto; padding:30px 0 42px }
-    header,header strong,figcaption,.axis { display:flex; align-items:center; justify-content:space-between }
-    header { border-bottom:1px solid var(--rule); padding-bottom:22px; gap:12px; flex-wrap:wrap }
-    header strong { gap:12px; font-size:1.1rem; letter-spacing:-.02em; font-weight:650 }
-    header b {
-      display:grid; place-items:center; width:38px; height:38px;
-      color:var(--accent); border:1px solid; border-radius:6px; letter-spacing:-.05em;
-    }
-    header span,h2,figcaption,thead,caption span,td::before {
+    .topbar,main { width:min(1160px,90%); margin:0 auto }
+    .topbar,.report-meta,figcaption,.axis { display:flex; align-items:center; justify-content:space-between }
+    .site-header { background:#081324; border-bottom:1px solid #a0bbdf30 }
+    .topbar { min-height:78px; gap:0 24px; flex-wrap:wrap }
+    .topbar a { display:flex; align-items:center; min-height:44px; color:inherit; text-decoration:none }
+    .topbar a:hover { color:var(--accent) }
+    .topbar a:focus-visible { outline:3px solid var(--accent); outline-offset:3px }
+    .brand { gap:16px; font-size:1.13rem; font-weight:600; letter-spacing:-.02em }
+    .monogram { display:inline-flex; align-items:baseline; font:bold italic 33px/1 Georgia,serif; color:var(--text); letter-spacing:-.09em }
+    .monogram b { color:var(--accent); font:500 23px/1 Arial,sans-serif }
+    .brand-name { border-left:1px solid #8798ab60; padding-left:16px }
+    nav { display:flex; gap:0 clamp(22px,3.2vw,48px); flex-wrap:wrap; font-weight:500; font-size:.95rem; color:var(--muted) }
+    main { padding:30px 0 42px }
+    .report-meta { gap:4px 12px; flex-wrap:wrap }
+    .report-meta strong { color:var(--accent); font-size:.95rem; font-weight:650 }
+    .report-meta span,h2,figcaption,thead,caption span,td::before {
       font-size:.75rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); font-weight:600;
     }
-    .toolbar { display:flex; flex-wrap:wrap; gap:20px; align-items:center; justify-content:space-between; margin:32px 0 }
+    .toolbar { display:flex; flex-wrap:wrap; gap:20px; align-items:center; justify-content:space-between; margin:12px 0 28px }
     h1 { font-size:clamp(1.5rem,4.7vw,3.125rem); line-height:1.15; font-weight:600; letter-spacing:-.04em; margin:0 }
     .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
     fieldset {
@@ -233,7 +252,14 @@ static string Styles() => """
       td[data-label]::before { content:attr(data-label); display:block }
     }
     @media screen and (max-width:580px) {
-      .toolbar { margin:24px 0 }
+      .topbar { justify-content:center; padding-top:6px }
+      .brand { gap:10px; font-size:1rem }
+      .brand-name { padding-left:10px }
+      .monogram { font-size:28px }
+      .monogram b { font-size:20px }
+      nav { width:100%; justify-content:center; column-gap:5vw; font-size:.875rem }
+      main { padding-top:20px }
+      .toolbar { margin-bottom:24px }
       fieldset { width:100% }
       label { flex:1; padding-inline:4px; text-align:center }
       .bar { grid-template-columns:1fr auto; gap:9px; margin-bottom:18px }
@@ -246,7 +272,7 @@ static string Styles() => """
         --text:black; --muted:#36465a; --accent:#664911; --good:#086447; --bad:#982e27;
       }
       main { width:100%; padding:0 }
-      fieldset { display:none }
+      .site-header,fieldset { display:none }
       .toolbar { margin:22px 0 }
       .result,figure { padding:16px }
       figure { --label:8.5rem; --value:4.5rem; font-size:.77rem }

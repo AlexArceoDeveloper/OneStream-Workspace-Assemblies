@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="260" viewBox="0 0 1160 260" role="img" aria-labelledby="operating" font-family="Segoe UI, Arial, sans-serif">
+  <title id="operating">OneStream · Operating result versus budget · Year to date, March 2026 · Sample data</title>
+  <defs>
+    <linearGradient id="navy" x2="95%" y2="40%">
+      <stop stop-color="#293646"/><stop offset="1" stop-color="#102441"/>
+    </linearGradient>
+  </defs>
+  <rect width="1160" height="260" rx="14" fill="url(#navy)"/>
+  <path d="M56 48h36" stroke="#e6c382" stroke-width="2"/>
+  <text x="112" y="55" font-size="19" letter-spacing="2" fill="#e6c382" font-weight="600">ONESTREAM · Q1 2026</text>
+  <text x="54" y="106" fill="white" font-size="38" font-weight="600" letter-spacing="-.6">Operating result</text>
+  <text x="53" y="178" fill="white" font-size="66" font-weight="600" letter-spacing="-2">€130,600</text>
+  <text x="382" y="170" fill="#8ee4cf" font-size="32" font-weight="600">+11.6%</text>
+  <text x="56" y="223" fill="#d3deec" font-size="22">€13,600 above budget · Sample data</text>
+  <path d="M597 32v196" stroke="#51647c"/>
+  <g fill="#e3ebf7" font-size="20">
+    <rect x="660" y="38" width="14" height="14" rx="2" fill="#76affc"/><text x="687" y="53">Actual</text>
+    <rect x="776" y="38" width="14" height="14" rx="2" fill="#e6c382"/><text x="803" y="53">Budget</text>
+    <text x="1092" y="53" text-anchor="end">YTD · EUR</text>
+  </g>
+  <path d="M658 76h432M658 138h432M658 201h432" stroke="#435870"/>
+  <g fill="#d3deec" font-size="20" text-anchor="middle">
+    <g transform="translate(724 0)">
+      <rect x="-32" y="155.82" width="28" height="45.18" rx="3" fill="#76affc"/>
+      <rect x="4" y="165.23" width="28" height="35.77" rx="3" fill="#e6c382"/>
+      <text y="230">Jan</text>
+    </g>
+    <g transform="translate(871 0)">
+      <rect x="-32" y="119.65" width="28" height="81.35" rx="3" fill="#76affc"/>
+      <rect x="4" y="127.00" width="28" height="74" rx="3" fill="#e6c382"/>
+      <text y="230">Feb</text>
+    </g>
+    <g transform="translate(1018 0)">
+      <rect x="-32" y="73.00" width="28" height="128" rx="3" fill="#76affc"/>
+      <rect x="4" y="86.33" width="28" height="114.67" rx="3" fill="#e6c382"/>
+      <text y="230">Mar</text>
+    </g>
+  </g>
+</svg>
