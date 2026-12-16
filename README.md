@@ -1,6 +1,6 @@
 # OneStream Workspace Assemblies
 
-**A monthly operating flash, from C# to a dashboard or a dynamic Cube View.**
+**Monthly and year-to-date operating results, from C# to a dashboard or a dynamic Cube View.**
 
 [Open the sample report](https://alexarceodeveloper.github.io/portfolio/projects/onestream-workspace-assemblies/flash-2026M3.html) · [Install in a test application](docs/deployment.md) · [Portfolio](https://alexarceodeveloper.github.io/portfolio/projects/onestream-workspace-assemblies/) · [Guía en español](docs/es.md)
 
@@ -22,21 +22,24 @@ dotnet run --project tests/core
 dotnet run --project tests/routing
 ```
 
-Open `flash-2026M3.html` in a browser. Try `2026M2` for a month with lower sales and lower costs. The console replaces the matching report in the working directory on each run. Input is restricted to the twelve months of 2026.
+Open `flash-2026M3.html` offline. Switch from **Monthly** (+€6,100 in March) to **Year to date** (+€13,600 from January through March). Use Tab to focus the selector and the arrow keys to change the period. Only the selected period prints.
+
+Try `2026M2` for a month with lower sales and lower costs. The console replaces the matching report in the working directory on each run. Input is restricted to the twelve months of 2026.
 
 ## Explore the assembly
 
-[WsAssemblyFactory](workspace/WsAssemblyFactory.cs) routes OneStream calls. Each service accepts only its own names. Shared source compiles both in the standalone project and, after installation, in the Workspace Assembly. No licensed assemblies are shipped.
+[WsAssemblyFactory](workspace/WsAssemblyFactory.cs) routes OneStream calls. Each service accepts only its own names. The standalone project and the Workspace Assembly use the same reporting source files. No licensed assemblies are shipped.
 
 | Entry point | Example | What changes |
 | --- | --- | --- |
 | [XFBR](workspace/ReportingStrings.cs) | `FlashTitle` | Validates the period and builds the caption. |
 | [XFBR](workspace/ReportingStrings.cs) | `AccountScope` | Maps an approved selection to an Account filter. |
-| [Data Set](workspace/ReportingData.cs) | `FlashVariance` | Three typed results, with expense direction and zero-budget handling. |
+| [Data Set](workspace/ReportingData.cs) | `FlashVariance` | Three monthly results, with expense direction and zero-budget handling. |
+| [Data Set](workspace/ReportingData.cs) | `FlashVarianceYTD` | Same rows and columns, with percentages recalculated from year-to-date totals. |
 | [Data Set](workspace/ReportingData.cs) | `FlashTrend` | Monthly operating result and cumulative variance through a period. |
 | [Dynamic Cube View](workspace/ReportingViews.cs) | `CV_Flash_Periodic` and `CV_Flash_YTD` | Rebuilds the runtime rows, scenario, view and caption, retaining host columns. |
 
-The two data sets use **synthetic values**. The two Cube Views evaluate **actual member expressions in your test cube**. They require account mapping and access to a compatible application. The local HTML renderer is separate from OneStream Report Designer.
+All three data sets use **synthetic values**. The two Cube Views are designed to evaluate **member expressions in your test cube**. They require account mapping and access to a compatible application. The local HTML renderer is separate from OneStream Report Designer.
 
 ### How to use the code
 

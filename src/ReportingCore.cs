@@ -49,12 +49,31 @@ namespace Workspace.__WsNamespacePrefix.__WsAssemblyName
         public static DataTable DemoVariance(string period)
         {
             int month = DemoMonth(period);
+            return DemoVarianceForRange(month, month, "FlashVariance");
+        }
+
+        public static DataTable DemoVarianceYTD(string throughPeriod)
+        {
+            return DemoVarianceForRange(1, DemoMonth(throughPeriod), "FlashVarianceYTD");
+        }
+
+        private static DataTable DemoVarianceForRange(int start, int end, string tableName)
+        {
+            // Aggregate the inputs, not the monthly percentages or favorability flags.
+            decimal sales = 0m, salesPlan = 0m, costs = 0m, costPlan = 0m;
             // Fictional monthly amounts, EUR. Deliberately include favorable and adverse periods.
-            decimal salesPlan = 100000m + month * 4000m;
-            decimal costPlan = 66000m + month * 1500m;
-            decimal sales = salesPlan + (month % 2 == 0 ? -3200m : 8500m);
-            decimal costs = costPlan + (month % 3 == 0 ? 2400m : -1100m);
-            return Variance(sales, salesPlan, costs, costPlan);
+            for (int month = start; month <= end; month++)
+            {
+                decimal plannedSales = 100000m + month * 4000m;
+                decimal plannedCosts = 66000m + month * 1500m;
+                salesPlan += plannedSales;
+                costPlan += plannedCosts;
+                sales += plannedSales + (month % 2 == 0 ? -3200m : 8500m);
+                costs += plannedCosts + (month % 3 == 0 ? 2400m : -1100m);
+            }
+            var table = Variance(sales, salesPlan, costs, costPlan);
+            table.TableName = tableName;
+            return table;
         }
 
         public static DataTable DemoTrend(string throughPeriod)

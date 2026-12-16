@@ -79,7 +79,11 @@ prove the local property was set. Check the property itself. See
    from the table. Save and select **Test Data Adapter**. Look for three
    metrics (`Revenue`, `OperatingExpenses`, `OperatingResult`) and six columns:
    `Metric`, `Actual`, `Budget`, `Variance`, `VariancePct`, `Favorable`.
-3. If both registrations are in use, repeat with the `WS` calls. A failure only
+3. For `2026M3`, expect an `OperatingResult` variance of +€6,100. Replace
+   `FlashVariance` with `FlashVarianceYTD` in the same query and test again.
+   Expect the same rows and columns, with +€13,600 for January through March.
+   This should match the final `CumulativeVariance` in `FlashTrend`.
+4. If both registrations are in use, repeat with the `WS` calls. A failure only
    on that route points to the workspace property. Check names and compilation
    before changing any existing routing.
 

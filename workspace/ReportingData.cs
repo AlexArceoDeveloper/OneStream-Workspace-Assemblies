@@ -20,6 +20,9 @@ namespace Workspace.__WsNamespacePrefix.__WsAssemblyName
                 if (string.Equals(args.DataSetName, "FlashVariance", StringComparison.OrdinalIgnoreCase))
                     return ReportingCore.DemoVariance(args.NameValuePairs.XFGetValue("Period", string.Empty));
 
+                if (string.Equals(args.DataSetName, "FlashVarianceYTD", StringComparison.OrdinalIgnoreCase))
+                    return ReportingCore.DemoVarianceYTD(args.NameValuePairs.XFGetValue("Period", string.Empty));
+
                 if (string.Equals(args.DataSetName, "FlashTrend", StringComparison.OrdinalIgnoreCase))
                     return ReportingCore.DemoTrend(args.NameValuePairs.XFGetValue("Period", string.Empty));
 

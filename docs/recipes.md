@@ -5,11 +5,14 @@
 Build a test dashboard in `Default / ReportingLab` using [the factory setup](deployment.md). Start with literals. Once the calls resolve, define a monthly parameter named `FlashPeriod` with values `2026M1` through `2026M12`; use the same parameter for header and data.
 
 - Page caption: `XFBR(WSMU,FlashTitle,Period=|!FlashPeriod!|)`
-- Variance grid: `{WSMU}{FlashVariance}{Period=|!FlashPeriod!|}`
+- Monthly variance grid: `{WSMU}{FlashVariance}{Period=|!FlashPeriod!|}`
+- Year-to-date variance grid: `{WSMU}{FlashVarianceYTD}{Period=|!FlashPeriod!|}`
 - Trend chart: `{WSMU}{FlashTrend}{Period=|!FlashPeriod!|}`
 - Account member filter on a separate, ordinary test Cube View: `XFBR(Workspace.Default.ReportingLab.WSMU,AccountScope,Group=Both)`
 
-For each grid/chart adapter choose **Method → BusinessRule**, use the matching Method Query above and give the result the same name as the returned table. Bind the grid to `Metric`, `Actual`, `Budget`, `Variance`, `VariancePct`, `Favorable`. Format the ratio as a percentage **once**. Chart `Actual` and `Budget` against `Period` in row order, not alphabetical order. Put `CumulativeVariance` on a separate series or KPI. At March the series has three observations. Its last value is the sum of January–March result variances, not the March variance.
+For each grid/chart adapter choose **Method → BusinessRule**, use the matching Method Query above and give the result the same name as the returned table. Bind both grids to `Metric`, `Actual`, `Budget`, `Variance`, `VariancePct`, `Favorable`. Format the ratio as a percentage **once**.
+
+Chart `Actual` and `Budget` against `Period` in row order, not alphabetical order. Put `CumulativeVariance` on a separate series or KPI. For `2026M3`, its last value should match the year-to-date operating result variance (+€13,600), not March alone (+€6,100). The year-to-date rate is €13,600 / €117,000 ≈ 11.6%, not the sum of monthly rates.
 
 The Account filter uses a shareable workspace and a qualified route. Test `Sales`, `Costs` and `Both` on a separate view because the [dynamic examples](dynamic-views.md) own their runtime rows. Reject arbitrary input; do not concatenate member scripts from a text field.
 

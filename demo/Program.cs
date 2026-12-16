@@ -14,28 +14,38 @@ if (args.Length > 1 || !Regex.IsMatch(period, @"\A2026M(?:[1-9]|1[0-2])\z"))
 
 var title = ReportingCore.FlashTitle(period);
 using var data = ReportingCore.DemoVariance(period);
-var rows = data.AsEnumerable().Select(row => new Line(
+using var cumulative = ReportingCore.DemoVarianceYTD(period);
+var monthly = Lines(data);
+var ytd = Lines(cumulative);
+var month = new DateTime(2026, int.Parse(period.AsSpan(5), CultureInfo.InvariantCulture), 1);
+var file = $"flash-{period}.html";
+File.WriteAllText(file, Render(WebUtility.HtmlEncode(title), month, monthly, ytd), Encoding.UTF8);
+Console.WriteLine($"{title}  /  Fictional data in EUR");
+Print("Monthly", monthly);
+Print("Year to date", ytd);
+Console.WriteLine($"Report: {file}");
+return 0;
+
+static Line[] Lines(DataTable table) => table.AsEnumerable().Select(row => new Line(
     row.Field<string>("Metric")!, row.Field<decimal>("Actual"), row.Field<decimal>("Budget"),
     row.Field<decimal>("Variance"), row.Field<decimal?>("VariancePct"), row.Field<bool>("Favorable")
 )).ToArray();
 
-var file = $"flash-{period}.html";
-File.WriteAllText(file, Render(WebUtility.HtmlEncode(title), rows), Encoding.UTF8);
-Console.WriteLine($"{title}  /  Fictional data in EUR");
-Console.WriteLine($"{"Metric",-20} {"Actual",13} {"Budget",13} {"Variance",13} {"Var. %",9}   Assessment");
-foreach (var row in rows)
-    Console.WriteLine($"{row.Name,-20} {Amount(row.Actual),13} {Amount(row.Budget),13} {Delta(row.Variance),13} {row.Percent,9}   {row.Assessment}");
-Console.WriteLine($"Report: {file}");
-return 0;
+static void Print(string scope, Line[] rows)
+{
+    Console.WriteLine(scope);
+    Console.WriteLine($"{"Metric",-20} {"Actual",13} {"Budget",13} {"Variance",13} {"Var. %",9}   Assessment");
+    foreach (var row in rows)
+        Console.WriteLine($"{row.Name,-20} {Amount(row.Actual),13} {Amount(row.Budget),13} {Delta(row.Variance),13} {row.Percent,9}   {row.Assessment}");
+}
 
 static string Amount(decimal value) => value.ToString("#,##0.##", CultureInfo.InvariantCulture);
 static string Delta(decimal value) => (value > 0 ? "+" : "") + Amount(value);
 
-static string Render(string title, Line[] rows)
+static string Render(string title, DateTime month, Line[] monthly, Line[] ytd)
 {
-    var result = rows.Single(r => r.Metric == "OperatingResult");
-    var limit = rows.Max(r => Math.Abs(r.Variance));
-    if (limit == 0) limit = 1; // Keep a visible, centred scale for an entirely on-budget period.
+    string label = month.ToString("MMMM yyyy", CultureInfo.InvariantCulture);
+    string yearRange = month.Month == 1 ? label : "January – " + label;
 
     return $$"""
         <!doctype html>
@@ -52,10 +62,40 @@ static string Render(string title, Line[] rows)
               <strong><b>A#</b> ArceoReporting</strong>
               <span>Fictional data · EUR</span>
             </header>
-            <h1>{{title}}</h1>
-            <section class="summary" aria-label="Period summary">
+            <div class="toolbar">
+              <h1>{{title}}</h1>
+              <fieldset>
+                <legend class="sr-only">Reporting period</legend>
+                <input class="sr-only" type="radio" name="scope" id="monthly" aria-controls="monthly-report" checked>
+                <label for="monthly">Monthly</label>
+                <input class="sr-only" type="radio" name="scope" id="ytd" aria-controls="ytd-report">
+                <label for="ytd">Year to date</label>
+              </fieldset>
+            </div>
+            {{Panel("monthly", "Monthly · " + label, monthly)}}
+            {{Panel("ytd", "Year to date · " + yearRange, ytd)}}
+            <footer>
+              <p><strong>Variance = actual − budget.</strong> Bars left of zero are below budget; bars to the right are above.
+              Lower expenses are favorable, as are higher revenue and operating result.</p>
+              <p>Operating result = revenue − operating expenses. A dash means the budget is zero, so a percentage is not available.</p>
+            </footer>
+          </main>
+        </body>
+        </html>
+        """;
+}
+
+static string Panel(string id, string range, Line[] rows)
+{
+    var result = rows.Single(r => r.Metric == "OperatingResult");
+    var limit = rows.Max(r => Math.Abs(r.Variance));
+    if (limit == 0) limit = 1; // Keep a visible, centred scale for an entirely on-budget period.
+
+    return $$"""
+          <section id="{{id}}-report" aria-labelledby="{{id}}-range">
+            <div class="summary">
               <div class="result">
-                <h2>Operating result</h2>
+                <h2>Operating result <small id="{{id}}-range">{{range}}</small></h2>
                 <strong>€{{Amount(result.Actual)}}</strong>
                 <p>Budget: €{{Amount(result.Budget)}}</p>
                 <span class="{{result.Tone}}">{{result.Percent}} · {{result.Assessment}}</span>
@@ -65,7 +105,7 @@ static string Render(string title, Line[] rows)
                 {{string.Join("\n", rows.Select(r => Bar(r, limit)))}}
                 <div class="axis"><span>−{{Amount(limit)}}</span><span>0</span><span>+{{Amount(limit)}}</span></div>
               </figure>
-            </section>
+            </div>
             <table>
               <caption>Actual vs budget <span>EUR</span></caption>
               <thead><tr>
@@ -74,14 +114,7 @@ static string Render(string title, Line[] rows)
               </tr></thead>
               <tbody>{{string.Join("\n", rows.Select(TableRow))}}</tbody>
             </table>
-            <footer>
-              <p><strong>Variance = actual − budget.</strong> Bars left of zero are below budget; bars to the right are above.
-              Lower expenses are favorable, as are higher revenue and operating result.</p>
-              <p>Operating result = revenue − operating expenses. A dash means the budget is zero, so a percentage is not available.</p>
-            </footer>
-          </main>
-        </body>
-        </html>
+          </section>
         """;
 }
 
@@ -127,11 +160,30 @@ static string Styles() => """
     header span,h2,figcaption,thead,caption span,td::before {
       font-size:.75rem; letter-spacing:.09em; text-transform:uppercase; color:var(--muted); font-weight:650;
     }
-    h1 { font-size:clamp(2rem,4.7vw,3.8rem); line-height:1.1; letter-spacing:-.05em; margin:34px 0 }
+    .toolbar { display:flex; flex-wrap:wrap; gap:20px; align-items:center; justify-content:space-between; margin:34px 0 }
+    h1 { font-size:clamp(2rem,4.7vw,3.8rem); line-height:1.1; letter-spacing:-.05em; margin:0 }
+    .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+    fieldset {
+      display:flex; background:var(--panel); border:1px solid var(--rule); border-radius:14px;
+      padding:4px; margin:0; gap:4px; min-width:0;
+    }
+    label { cursor:pointer; padding:11px 16px; border-radius:10px; font-size:.9rem; font-weight:650; color:var(--muted) }
+    label:hover { color:var(--text); background:var(--rule) }
+    input:checked + label { background:var(--accent); color:#121212; font-weight:750 }
+    input:focus-visible + label { outline:3px solid var(--text); outline-offset:2px }
+    main:has(#monthly:checked) #ytd-report,main:has(#ytd:checked) #monthly-report { display:none }
+    @supports not selector(:has(*)) {
+      fieldset { display:none }
+      #ytd-report { margin-top:40px }
+    }
+    @media (forced-colors:active) {
+      input:checked + label { text-decoration:underline; border:2px solid Highlight }
+    }
     .summary { display:grid; grid-template-columns:2fr 3fr; background:var(--panel); border:1px solid var(--rule); border-radius:18px }
     .result,figure { padding:clamp(20px,3vw,34px); margin:0; min-width:0 }
     .result { border-right:1px solid var(--rule); align-content:center }
     h2 { color:var(--accent); margin:0 0 6px }
+    h2 small { display:block; font-size:.9rem; text-transform:none; letter-spacing:0; font-weight:500; color:var(--muted); margin-top:4px }
     .result strong { font-size:clamp(2rem,4vw,3.4rem); letter-spacing:-.05em; line-height:1.25; overflow-wrap:anywhere }
     .result p { color:var(--muted); margin:4px 0 18px }
     .result span,td:last-child { font-weight:650 }
@@ -156,12 +208,12 @@ static string Styles() => """
     footer { margin-top:26px; font-size:.87rem; color:var(--muted) }
     footer strong { color:var(--text) }
     footer p { margin:4px 0 }
-    @media (max-width:980px) {
+    @media screen and (max-width:980px) {
       .summary { grid-template-columns:1fr }
       .result { border:0; border-bottom:1px solid var(--rule) }
       .result p { margin-bottom:6px }
     }
-    @media (max-width:760px) {
+    @media screen and (max-width:760px) {
       table,tbody,caption { display:block }
       thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
       tbody tr { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); padding:12px; border-top:1px solid var(--rule); gap:12px }
@@ -169,7 +221,10 @@ static string Styles() => """
       th:first-child,td:last-child { grid-column:1 / -1 }
       td[data-label]::before { content:attr(data-label); display:block }
     }
-    @media (max-width:580px) {
+    @media screen and (max-width:580px) {
+      .toolbar { margin:24px 0 }
+      fieldset { width:100% }
+      label { flex:1; padding-inline:4px; text-align:center }
       .bar { grid-template-columns:1fr auto; gap:9px; margin-bottom:18px }
       .track { grid-area:2 / 1 / 3 / 3 }
       .axis { margin:0 }
@@ -177,6 +232,11 @@ static string Styles() => """
     @media print {
       :root { --paper:white; --panel:#f6f6f6; --text:black; --accent:#b94d00; --muted:#444; --rule:#ddd; --good:#086447; --bad:#a43d00 }
       main { width:100%; padding:0 }
+      fieldset { display:none }
+      .toolbar { margin:22px 0 }
+      .result,figure { padding:16px }
+      figure { --label:8.5rem; --value:4.5rem; font-size:.77rem }
+      th,td { padding:12px 5px; font-size:.85rem }
       .summary,tbody tr { break-inside:avoid }
       .track,header b { print-color-adjust:exact }
     }

@@ -21,8 +21,8 @@ Check(Route(WsAssemblyServiceType.Unsupported) is null, "Unknown service must pa
 string Title(string period) => strings.GetXFBRString(si, globals, workspace,
     new DashboardStringFunctionArgs { FunctionName = "FlashTitle", NameValuePairs = { ["Period"] = period } });
 
-DataTable Variance(string period) => (DataTable)data.GetDataSet(si, globals, workspace,
-    new DashboardDataSetArgs { DataSetName = "FlashVariance", NameValuePairs = { ["Period"] = period } });
+DataTable Variance(string period, string name = "FlashVariance") => (DataTable)data.GetDataSet(si, globals, workspace,
+    new DashboardDataSetArgs { DataSetName = name, NameValuePairs = { ["Period"] = period } });
 
 Check(Title("2026M3") == "Operating flash | 2026M3", "Unexpected FlashTitle.");
 using var table = Variance("2026M3");
@@ -30,8 +30,18 @@ Check(table.Columns.Cast<DataColumn>().Select(c => c.ColumnName).SequenceEqual(
     ["Metric", "Actual", "Budget", "Variance", "VariancePct", "Favorable"]), "Unexpected FlashVariance columns.");
 Check(table.Rows.Cast<DataRow>().Select(r => (string)r["Metric"]).SequenceEqual(
     ["Revenue", "OperatingExpenses", "OperatingResult"]), "Unexpected FlashVariance metrics.");
-Check(table.TableName == "FlashVariance" && (decimal)table.Rows[2]["Actual"] == 47_600m,
+Check(table.TableName == "FlashVariance" && (decimal)table.Rows[2]["Actual"] == 47_600m &&
+    (decimal)table.Rows[2]["Variance"] == 6_100m,
     "Expected March's example operating result.");
+using var ytd = Variance("2026M3", "FlashVarianceYTD");
+Check(ytd.TableName == "FlashVarianceYTD" &&
+    ytd.Columns.Cast<DataColumn>().Select(c => (c.ColumnName, c.DataType)).SequenceEqual(
+        table.Columns.Cast<DataColumn>().Select(c => (c.ColumnName, c.DataType))) &&
+    ytd.Rows.Cast<DataRow>().Select(r => (string)r["Metric"]).SequenceEqual(
+        table.Rows.Cast<DataRow>().Select(r => (string)r["Metric"])), "Unexpected FlashVarianceYTD schema or metrics.");
+Check((decimal)ytd.Rows[2]["Actual"] == 130_600m && (decimal)ytd.Rows[2]["Budget"] == 117_000m &&
+    (decimal)ytd.Rows[2]["Variance"] == 13_600m && (decimal)ytd.Rows[2]["VariancePct"] == 13_600m / 117_000m,
+    "Expected January–March totals and percentage.");
 using var trend = (DataTable)data.GetDataSet(si, globals, workspace,
     new DashboardDataSetArgs { DataSetName = "FlashTrend", NameValuePairs = { ["Period"] = "2026M3" } });
 Check(trend.TableName == "FlashTrend" && trend.Rows.Count == 3 &&
@@ -72,6 +82,7 @@ Check(views.GetDynamicCubeViewItem(si, null, workspace, other, new DynamicCubeVi
 const string invalid = "invalid-period-marker";
 CheckRejected(() => Title(invalid));
 CheckRejected(() => Variance(invalid));
+CheckRejected(() => Variance(invalid, "FlashVarianceYTD"));
 
 Console.WriteLine("PASS: local routing, title, data table, repeated views, pass-through and redaction (test doubles only).");
 
